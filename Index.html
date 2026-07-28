@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{
+      --red:#d71920;--dark:#171717;--gold:#e4a400;
+      --bg:#f4f5f7;--line:#e5e7eb;--muted:#6b7280;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#1f2937}
+    .header{background:linear-gradient(105deg,var(--red),#aa1117 68%,var(--dark));color:white;padding:25px 18px}
+    .header-inner{max-width:850px;margin:auto}
+    .brand{font-size:34px;font-weight:900;letter-spacing:.4px}
+    .subtitle{font-size:18px;font-weight:700;margin-top:4px}
+    .tag{display:inline-block;margin-top:10px;padding:7px 11px;background:#111;border-radius:7px;font-size:13px}
+    main{max-width:850px;margin:18px auto;padding:0 14px 35px}
+    .card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 7px 20px rgba(0,0,0,.06);margin-bottom:14px}
+    h2{margin:0 0 14px;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    label{display:block;font-weight:700;font-size:14px}
+    input,select,textarea{width:100%;margin-top:6px;padding:11px;border:1px solid #cfd4dc;border-radius:9px;font:inherit;background:#fff}
+    textarea{min-height:95px;resize:vertical}
+    .week-banner{padding:13px;border-radius:10px;background:#fff5f5;border-left:6px solid var(--red);margin-bottom:13px}
+    .week-title{font-weight:900;color:var(--red)}
+    .task-list{display:grid;gap:8px}
+    .task{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fafafa;font-weight:500}
+    .task input{width:20px;height:20px;margin:0;accent-color:var(--red);flex:none}
+    .progress-shell{height:13px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .progress{height:100%;width:0;background:var(--red);transition:.2s}
+    .progress-text{font-weight:900;margin-top:7px}
+    .radio-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+    .radio-row label{display:flex;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-weight:500}
+    .radio-row input{width:auto;margin:0}
+    .follow{display:flex;align-items:center;gap:9px;font-weight:600}
+    .follow input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+    button{width:100%;border:0;border-radius:11px;padding:14px;background:var(--red);color:#fff;font-weight:900;font-size:16px;cursor:pointer}
+    button:disabled{opacity:.55}
+    .status{display:none;margin-top:13px;padding:12px;border-radius:9px;font-weight:700}
+    .success{background:#dcfce7;color:#166534}
+    .error{background:#fee2e2;color:#991b1b}
+    .small{font-size:12px;color:var(--muted);font-weight:500}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}.brand{font-size:28px}}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">PANDA EXPRESS</div>
+      <div class="subtitle">Great Lakes Training Daily Tracking Form</div>
+      <div class="tag">Complete and submit after each training session</div>
+    </div>
+  </header>
+
+  <main>
+    <form id="form">
+      <section class="card">
+        <h2>Trainee Information</h2>
+        <div class="grid">
+          <label>Trainee Name *
+            <input id="trainee" required>
+          </label>
+          <label>Trainer Name
+            <input id="trainer">
+          </label>
+          <label>Store
+            <input id="store" placeholder="Store number or location">
+          </label>
+          <label>Training Date *
+            <input id="trainingDate" type="date" required>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Training Week</h2>
+        <label>Select Week *
+          <select id="week" required onchange="renderTasks()">
+            <option value="">Choose a week</option>
+            <option value="Week 1">Week 1</option>
+            <option value="Week 2">Week 2</option>
+            <option value="Week 3">Week 3</option>
+            <option value="Week 4">Week 4</option>
+            <option value="Week 5–6">Week 5–6</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="week-banner">
+          <div class="week-title" id="focusTitle">Choose a training week</div>
+          <div class="small" id="focusText">The assigned tasks will appear below.</div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div style="margin-top:15px">
+          <div class="progress-shell"><div class="progress" id="progressBar"></div></div>
+          <div class="progress-text" id="progressText">0% completed</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Daily Reflection</h2>
+        <label>How confident do you feel after today's training?
+          <div class="radio-row">
+            <label><input type="radio" name="confidence" value="Needs Support">Needs Support</label>
+            <label><input type="radio" name="confidence" value="Improving">Improving</label>
+            <label><input type="radio" name="confidence" value="Confident">Confident</label>
+            <label><input type="radio" name="confidence" value="Ready to Perform">Ready to Perform</label>
+          </div>
+        </label>
+
+        <label style="margin-top:14px">Notes / Reflection
+          <textarea id="notes" placeholder="What did you practice, learn, or need help with today?"></textarea>
+        </label>
+
+        <label class="follow" style="margin-top:13px">
+          <input type="checkbox" id="followUp">
+          Manager or trainer follow-up is required
+        </label>
+      </section>
+
+      <section class="card">
+        <button id="submitBtn" type="submit">Submit Daily Training Progress</button>
+        <div id="status" class="status"></div>
+      </section>
+    </form>
+  </main>
+
+<script>
+const training = {
+  "Week 1":{
+    focus:"Foundation & Food Safety",
+    tasks:["Panda Culture","ServSafe Verification","Module 1","Role for Each Position","Food Safety & AP Audit"]
+  },
+  "Week 2":{
+    focus:"Operations Management",
+    tasks:["Module 2","Top 5 Entrées","Create Schedule","Edit Timesheet","Labor Management Tool","EPAWS (10 Tasks)","Ordering: Sygma, Loomis & Order Supplies","Inventory","Service Channel","Interview"]
+  },
+  "Week 3":{
+    focus:"Leadership & Store Operations",
+    tasks:["Run Store as PIC (Cooking Part)","Module 3","KPI & P&L","Important Phone Numbers"]
+  },
+  "Week 4":{
+    focus:"Advanced PIC Training",
+    tasks:["As PIC Run the Store","Kitchen Test","Group Chats","Landmark","PIL & NWB","How to Prepare for Visit / Meeting"]
+  },
+  "Week 5–6":{
+    focus:"Final Review",
+    tasks:["Be Prepared to Run Store as PIC","Demonstrate Leadership Skills","Complete Manager Sign-off"]
+  }
+};
+
+document.getElementById('trainingDate').valueAsDate = new Date();
+
+function renderTasks(){
+  const week = document.getElementById('week').value;
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+
+  if(!training[week]){
+    document.getElementById('focusTitle').textContent = 'Choose a training week';
+    document.getElementById('focusText').textContent = 'The assigned tasks will appear below.';
+    updateProgress();
+    return;
+  }
+
+  document.getElementById('focusTitle').textContent = week + ' — ' + training[week].focus;
+  document.getElementById('focusText').textContent = 'Mark only the activities completed during this training session.';
+
+  training[week].tasks.forEach((task, index)=>{
+    const label = document.createElement('label');
+    label.className = 'task';
+    label.innerHTML = `<input type="checkbox" value="${task}" onchange="updateProgress()"><span>${task}</span>`;
+    list.appendChild(label);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const boxes = [...document.querySelectorAll('#taskList input[type=checkbox]')];
+  const completed = boxes.filter(x=>x.checked).length;
+  const total = boxes.length;
+  const pct = total ? Math.round(completed/total*100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${completed} of ${total} tasks • ${pct}% completed`;
+}
+
+document.getElementById('form').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  const week = document.getElementById('week').value;
+  const boxes = [...document.querySelectorAll('#taskList input[type=checkbox]')];
+  const selected = boxes.filter(x=>x.checked).map(x=>x.value);
+  const confidence = document.querySelector('input[name=confidence]:checked');
+
+  const payload = {
+    trainee: document.getElementById('trainee').value.trim(),
+    trainer: document.getElementById('trainer').value.trim(),
+    store: document.getElementById('store').value.trim(),
+    trainingDate: document.getElementById('trainingDate').value,
+    week: week,
+    focusArea: training[week] ? training[week].focus : '',
+    completedTasks: selected,
+    totalTasks: boxes.length,
+    confidence: confidence ? confidence.value : '',
+    notes: document.getElementById('notes').value.trim(),
+    followUp: document.getElementById('followUp').checked
+  };
+
+  const btn = document.getElementById('submitBtn');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+  status.style.display = 'none';
+
+  google.script.run
+    .withSuccessHandler(result=>{
+      status.className = 'status success';
+      status.textContent = `Submitted successfully — ${result.completedCount}/${result.totalTasks} tasks (${result.progress}%).`;
+      status.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Submit Daily Training Progress';
+
+      boxes.forEach(x=>x.checked=false);
+      document.getElementById('notes').value='';
+      document.getElementById('followUp').checked=false;
+      document.querySelectorAll('input[name=confidence]').forEach(x=>x.checked=false);
+      updateProgress();
+      window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    })
+    .withFailureHandler(error=>{
+      status.className = 'status error';
+      status.textContent = error.message || 'Unable to submit the form.';
+      status.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Submit Daily Training Progress';
+    })
+    .submitTrainingForm(payload);
+});
+</script>
+</body>
+</html>
